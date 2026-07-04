@@ -1,0 +1,23 @@
+# Python virtual environment and dependencies
+.venv/
+venv/
+ENV/
+*.pyc
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# User uploads, extracted frames, and log files
+uploads/*
+!uploads/.gitkeep
+frames/*
+!frames/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# IDE and system files
+.vscode/
+.idea/
+.DS_Store
+.env

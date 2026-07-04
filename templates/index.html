@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Exercise Form Analyzer - Video Upload</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zM14 16H5V8h9v8z"/>
+                </svg>
+            </div>
+            <div class="logo-text">AI Exercise Form Analyzer</div>
+            <span class="logo-badge">Module 1</span>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main>
+        <section class="hero">
+            <h1>Video Processing Pipeline</h1>
+            <p>Upload your exercise demonstration video. Our automated frame extraction pipeline will process it to generate clean frames optimized for pose estimation analysis.</p>
+        </section>
+
+        <!-- Glassmorphism Card for Upload -->
+        <div class="card">
+            <!-- Flash Message Alerts -->
+            {% with messages = get_flashed_messages(category_filter=["error"]) %}
+              {% if messages %}
+                {% for message in messages %}
+                  <div class="alert alert-danger" id="error-alert">
+                      <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                      </svg>
+                      <span>{{ message }}</span>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" id="upload-form">
+                <!-- Drag and Drop Dropzone -->
+                <div class="upload-area" id="dropzone">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="upload-title">Drag & drop video here</div>
+                        <div class="upload-subtitle">or click to browse from files</div>
+                    </div>
+                    <span class="upload-formats">MP4, AVI, MOV, MPEG (Max 50MB)</span>
+                    
+                    <input type="file" name="video" id="video-file-input" class="file-input" accept=".mp4,.avi,.mov,.mpeg">
+                </div>
+
+                <!-- Selected File Metadata Card -->
+                <div class="selected-file-card" id="selected-file-card">
+                    <div class="file-info">
+                        <div class="file-info-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/>
+                            </svg>
+                        </div>
+                        <div class="file-details">
+                            <span class="file-name" id="file-name">filename.mp4</span>
+                            <span class="file-size" id="file-size">0.00 MB</span>
+                        </div>
+                    </div>
+                    <button type="button" class="remove-file-btn" id="remove-file-btn" title="Remove video">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Action Button -->
+                <button type="submit" class="btn btn-primary" id="submit-btn" disabled>
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                    </svg>
+                    <span>Extract Video Frames</span>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Async Processing Full Screen Spinner Overlay -->
+    <div class="processing-overlay" id="processing-overlay">
+        <div class="spinner"></div>
+        <div class="processing-text">
+            <h2 class="processing-title">Processing Exercise Video</h2>
+            <p class="processing-subtitle">Analyzing stream integrity, extracting frames, and parsing metadata...</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 AI Exercise Form Analyzer. Video Processing Module 1 (Delivery Ready).</p>
+    </footer>
+
+    <!-- Interactive JS Utilities -->
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('video-file-input');
+        const fileCard = document.getElementById('selected-file-card');
+        const fileNameEl = document.getElementById('file-name');
+        const fileSizeEl = document.getElementById('file-size');
+        const removeBtn = document.getElementById('remove-file-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const uploadForm = document.getElementById('upload-form');
+        const processingOverlay = document.getElementById('processing-overlay');
+
+        // Allowed extensions frontend validator check
+        const ALLOWED_EXTENSIONS = ['mp4', 'avi', 'mov', 'mpeg'];
+
+        // Trigger file selection on dropzone click
+        dropzone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // Drag & Drop handlers
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('drag-over');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('drag-over');
+            }, false);
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelection(files[0]);
+            }
+        });
+
+        // Normal file input change handler
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelection(e.target.files[0]);
+            }
+        });
+
+        // Remove selected file handler
+        removeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clearSelectedFile();
+        });
+
+        function handleFileSelection(file) {
+            if (!file) return;
+
+            const name = file.name;
+            const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+            const ext = name.split('.').pop().toLowerCase();
+
+            // Clear any old error alerts if a new file is chosen
+            const oldAlert = document.getElementById('error-alert');
+            if (oldAlert) oldAlert.style.display = 'none';
+
+            // Check if format matches allowed extensions (quick UI feedback)
+            if (!ALLOWED_EXTENSIONS.includes(ext)) {
+                alert(`Unsupported file format '.${ext}'. Please select MP4, AVI, MOV, or MPEG.`);
+                clearSelectedFile();
+                return;
+            }
+
+            // Display file card
+            fileNameEl.textContent = name;
+            fileSizeEl.textContent = `${sizeInMB} MB`;
+            fileCard.style.display = 'flex';
+            
+            // Enable processing button
+            submitBtn.disabled = false;
+        }
+
+        function clearSelectedFile() {
+            fileInput.value = '';
+            fileCard.style.display = 'none';
+            submitBtn.disabled = true;
+        }
+
+        // Show spinner overlay when form is submitted
+        uploadForm.addEventListener('submit', () => {
+            processingOverlay.style.display = 'flex';
+        });
+    </script>
+</body>
+</html>
