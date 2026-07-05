@@ -37,7 +37,7 @@ def test_index_route(client):
     """Verify that the home page loads successfully with the upload form."""
     response = client.get('/')
     assert response.status_code == 200
-    assert b"Video Processing Pipeline" in response.data
+    assert b"AI Pose Estimation Pipeline" in response.data
     assert b"Drag & drop video here" in response.data
 
 
@@ -61,12 +61,14 @@ def test_upload_real_video(client, sample_video, tmp_path):
     app.config['UPLOAD_FOLDER'] = tmp_path / "uploads"
     app.config['FRAMES_FOLDER'] = tmp_path / "frames"
     app.config['LOG_FOLDER'] = tmp_path / "logs"
+    app.config['POSES_FOLDER'] = tmp_path / "poses"
     
     # Re-instantiate the orchestration service with these isolated directories
     app_module.video_service = VideoService(
         upload_dir=app.config['UPLOAD_FOLDER'],
         frames_dir=app.config['FRAMES_FOLDER'],
         log_dir=app.config['LOG_FOLDER'],
+        poses_dir=app.config['POSES_FOLDER'],
         allowed_extensions=app.config['ALLOWED_EXTENSIONS'],
         max_size_bytes=app.config['MAX_CONTENT_LENGTH']
     )
@@ -83,7 +85,7 @@ def test_upload_real_video(client, sample_video, tmp_path):
     # Verify result dashboard contains video metadata details
     result_response = client.get('/result')
     assert result_response.status_code == 200
-    assert b"Frame Extraction Successful" in result_response.data
+    assert b"Pose Estimation Successful" in result_response.data
     assert b"test_exercise.mp4" in result_response.data
     assert b"320x240" in result_response.data
     assert b"30.0" in result_response.data

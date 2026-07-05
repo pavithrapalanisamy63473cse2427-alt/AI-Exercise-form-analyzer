@@ -14,6 +14,7 @@ class Config:
     UPLOAD_FOLDER = BASE_DIR / 'uploads'
     FRAMES_FOLDER = BASE_DIR / 'frames'
     LOG_FOLDER = BASE_DIR / 'logs'
+    POSES_FOLDER = BASE_DIR / 'poses'
     
     # Limit upload file size to 50MB (50 * 1024 * 1024 bytes)
     MAX_CONTENT_LENGTH = 50 * 1024 * 1024

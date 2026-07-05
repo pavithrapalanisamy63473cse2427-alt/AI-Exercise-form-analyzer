@@ -17,7 +17,7 @@
                 </svg>
             </div>
             <div class="logo-text">AI Exercise Form Analyzer</div>
-            <span class="logo-badge">Module 1</span>
+            <span class="logo-badge">Module 1 & 2</span>
         </div>
     </header>
 
@@ -31,9 +31,9 @@
                     <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    <span>Pipeline Step 1 Completed</span>
+                    <span>Pipeline Step 2 Completed</span>
                 </div>
-                <h1 style="font-family: var(--font-heading); font-size: 2.25rem; font-weight: 700; margin-top: 0.5rem;">Frame Extraction Successful</h1>
+                <h1 style="font-family: var(--font-heading); font-size: 2.25rem; font-weight: 700; margin-top: 0.5rem;">Pose Estimation Successful</h1>
             </div>
 
             <!-- Custom Success Alert Box -->
@@ -42,8 +42,7 @@
                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                 </svg>
                 <div>
-                    <strong>Video uploaded successfully.</strong> Frame extraction completed successfully.<br>
-                    Total Frames: {{ result.total_frames }} saved inside <code>frames/</code>.
+                    <strong>Pose Estimation completed successfully.</strong> Extracted 33-point body landmarks on all frames. Pose data saved inside <code>poses/</code>.
                 </div>
             </div>
 
@@ -70,29 +69,37 @@
                     <span class="meta-value highlight">{{ result.extracted_frames_count }}</span>
                 </div>
                 <div class="meta-item">
-                    <span class="meta-label">Save Path</span>
+                    <span class="meta-label">Frame Save Path</span>
                     <span class="meta-value" style="font-size: 0.9rem; word-break: break-all;">{{ result.frames_directory }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Pose Coordinates File</span>
+                    <span class="meta-value highlight" style="font-size: 0.9rem; word-break: break-all;">{{ result.pose_json_name }}</span>
                 </div>
             </div>
 
-            <!-- Member 2 Integration Handover Protocol -->
+            <!-- Member 3 & 4 Integration Handover Protocol -->
             <div class="handover-card">
                 <div class="handover-title">
                     <svg viewBox="0 0 24 24">
                         <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
                     </svg>
-                    <span>Member 2 Handover Specifications (Pose Estimation)</span>
+                    <span>Member 3 & 4 Handover Specifications (Form Analysis & UI)</span>
                 </div>
                 <div class="handover-text">
-                    This module has populated the folder below with sequential frames ready for pose estimators (e.g. MediaPipe, OpenCV DNN, YOLO-Pose).
-                    <span class="handover-path">{{ result.frames_directory }}</span>
-                    Files are structured zero-padded: <code>frame_000001.jpg</code>, <code>frame_000002.jpg</code>, etc. You can load them directly:
+                    The Pose Estimation Engine has completed tracking. The structured coordinates JSON is located at:
+                    <span class="handover-path">{{ result.pose_json_path }}</span>
+                    You can load the landmark coordinates per frame using the following python code:
                     <span class="handover-path">
-                        import glob, cv2<br>
-                        frame_files = sorted(glob.glob("{{ result.frames_directory }}/frame_*.jpg"))<br>
-                        for frame_path in frame_files:<br>
-                        &nbsp;&nbsp;&nbsp;&nbsp;frame = cv2.imread(frame_path)<br>
-                        &nbsp;&nbsp;&nbsp;&nbsp;# Run Pose Estimation (MediaPipe) here
+                        import json<br>
+                        with open("{{ result.pose_json_path }}") as f:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;pose_data = json.load(f)<br>
+                        <br>
+                        # Access coordinates (e.g., frame 1 landmarks)<br>
+                        for frame in pose_data["frames"]:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;if frame["detected"]:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for landmark in frame["landmarks"]:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print(landmark["name"], landmark["x"], landmark["y"])
                     </span>
                 </div>
             </div>
@@ -124,7 +131,7 @@
 
     <!-- Footer -->
     <footer>
-        <p>&copy; 2026 AI Exercise Form Analyzer. Video Processing Module 1 (Delivery Ready).</p>
+        <p>&copy; 2026 AI Exercise Form Analyzer. Video Processing & Pose Estimation Modules 1-2 (Delivery Ready).</p>
     </footer>
 
 </body>

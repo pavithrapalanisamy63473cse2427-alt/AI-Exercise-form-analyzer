@@ -20,6 +20,7 @@ video_service = VideoService(
     upload_dir=app.config['UPLOAD_FOLDER'],
     frames_dir=app.config['FRAMES_FOLDER'],
     log_dir=app.config['LOG_FOLDER'],
+    poses_dir=app.config['POSES_FOLDER'],
     allowed_extensions=app.config['ALLOWED_EXTENSIONS'],
     max_size_bytes=app.config['MAX_CONTENT_LENGTH']
 )
