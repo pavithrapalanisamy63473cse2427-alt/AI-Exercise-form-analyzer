@@ -77,6 +77,16 @@
                     <span class="meta-value highlight" style="font-size: 0.9rem; word-break: break-all;">{{ result.pose_json_name }}</span>
                 </div>
             </div>
+       <!-- Form Analysis Result -->
+             <div class="card">
+               <h3>Form Analysis Result</h3>
+               <p>Knee Angle: {{ result.knee_angle }}</p>
+               <p>Hip Angle: {{ result.hip_angle }}</p>
+               <p>Elbow Angle: {{ result.elbow_angle }}</p>
+               <p>Score: {{ result.score }}</p>
+               <p>Suggestion: {{ result.suggestion }}</p>
+          </div>
+
 
             <!-- Member 3 & 4 Integration Handover Protocol -->
             <div class="handover-card">

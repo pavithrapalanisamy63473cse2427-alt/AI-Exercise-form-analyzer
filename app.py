@@ -4,9 +4,11 @@ from pathlib import Path
 from flask import Flask, render_template, request, redirect, url_for, flash, session, send_from_directory
 from werkzeug.exceptions import RequestEntityTooLarge
 
+import json
 from config import Config
 from utils import setup_logger, VideoValidationError
 from services import VideoService
+from utils.form_analysis import calculate_angle, calculate_score, get_correction
 
 # Initialize Flask application
 app = Flask(__name__)
@@ -47,7 +49,66 @@ def upload_video():
     try:
         # 2. Run video processing service workflow
         result = video_service.process_video_upload(uploaded_file)
-        
+        pose_path = result.get("pose_json_path")
+        if pose_path:
+            with open(pose_path, "r") as f:
+                pose_data = json.load(f)
+            knee_angles = []
+            hip_angles = []
+            elbow_angles = []
+
+            for frame in pose_data["frames"]:
+                if frame.get("detected"):
+                   landmarks = frame["landmarks"]
+
+                   points = {}
+
+                   for landmark in landmarks:
+                       points[landmark["name"]] = (
+                           landmark["x"],
+                           landmark["y"]
+                    )
+                   if all(k in points for k in ["LEFT_HIP", "LEFT_KNEE", "LEFT_ANKLE"]):
+                       knee_angle = calculate_angle(
+                           points["LEFT_HIP"],
+                           points["LEFT_KNEE"],
+                           points["LEFT_ANKLE"]
+                       )
+                       knee_angles.append(knee_angle)
+                   if all(k in points for k in ["LEFT_SHOULDER", "LEFT_HIP", "LEFT_KNEE"]):
+                       hip_angle = calculate_angle(
+                           points["LEFT_SHOULDER"],
+                           points["LEFT_HIP"],
+                           points["LEFT_KNEE"]
+                       )
+                       hip_angles.append(hip_angle)
+                   if all(k in points for k in ["LEFT_SHOULDER", "LEFT_ELBOW", "LEFT_WRIST"]):
+                       elbow_angle = calculate_angle(
+                           points["LEFT_SHOULDER"],
+                           points["LEFT_ELBOW"],
+                           points["LEFT_WRIST"]
+                       )
+                       elbow_angles.append(elbow_angle)
+                   if knee_angles:
+                       result["knee_angle"] = round(sum(knee_angles) / len(knee_angles), 2)
+                   else:
+                       result["knee_angle"] = 0
+                   if hip_angles:
+                       result["hip_angle"] = round(sum(hip_angles) / len(hip_angles), 2)
+                   else:
+                       result["hip_angle"] = 0
+                   if elbow_angles:
+                       result["elbow_angle"] = round(sum(elbow_angles) / len(elbow_angles), 2)
+                   else:
+                       result["elbow_angle"] = 0
+                   mistakes = []
+                   score = calculate_score(len(mistakes))
+                   suggestion = get_correction(
+                       result.get("knee_angle", 0)
+                   )
+                   result["score"] = score
+                   result["suggestion"] = suggestion
+                   session['processing_result'] = result
         # 3. Cache the processing result in session
         session['processing_result'] = result
         return redirect(url_for('result_dashboard'))
