@@ -36,7 +36,7 @@ class VideoService:
         # Instantiate pose estimation service
         self.pose_service = PoseEstimationService(poses_dir=self.poses_dir)
 
-    def process_video_upload(self, file_storage: FileStorage) -> dict:
+    def process_video_upload(self, file_storage: FileStorage, video_id: str = None) -> dict:
         """Process the uploaded file end-to-end.
         
         This workflow runs filename metadata checks, writes the file safely to the upload directory,
@@ -44,6 +44,7 @@ class VideoService:
         
         Args:
             file_storage: The Flask request file object (Werkzeug FileStorage).
+            video_id: An optional unique identifier to isolate files.
             
         Returns:
             dict: Structured success result map with video metadata and frame extraction stats.
@@ -61,7 +62,18 @@ class VideoService:
         # 2. Run initial filename pre-validation (extension & duplicate filename checks)
         self.validator.validate_metadata(filename)
         
-        target_path = self.upload_dir / filename
+        # Isolate paths if video_id is provided
+        if video_id:
+            video_upload_dir = self.upload_dir / video_id
+            video_frames_dir = self.frames_dir / video_id
+            video_poses_dir = self.poses_dir / video_id
+            ensure_directories_exist(video_upload_dir, video_frames_dir, video_poses_dir)
+            target_path = video_upload_dir / filename
+        else:
+            video_upload_dir = self.upload_dir
+            video_frames_dir = self.frames_dir
+            video_poses_dir = self.poses_dir
+            target_path = self.upload_dir / filename
         
         try:
             # 3. Save the file to the uploads directory
@@ -76,14 +88,15 @@ class VideoService:
             logger.info(f"Extracted metadata: {metadata.to_dict()}")
 
             # 6. Extract all frames sequentially to the frames folder
-            extracted_count = FrameExtractor.extract_frames(target_path, self.frames_dir)
-            logger.info(f"Extracted {extracted_count} frames from {filename} into {self.frames_dir}")
+            extracted_count = FrameExtractor.extract_frames(target_path, video_frames_dir)
+            logger.info(f"Extracted {extracted_count} frames from {filename} into {video_frames_dir}")
 
             # 6b. Run pose estimation on extracted frames, overwriting them with custom overlays
             pose_json_path = self.pose_service.process_frames(
-                frames_dir=self.frames_dir,
+                frames_dir=video_frames_dir,
                 video_name=filename,
-                annotate=True
+                annotate=True,
+                poses_dir=video_poses_dir
             )
 
             # 7. Formulate success response payload
@@ -97,7 +110,7 @@ class VideoService:
                 "duration": f"{metadata.duration_seconds:.2f} seconds",
                 "total_frames": metadata.frame_count,
                 "extracted_frames_count": extracted_count,
-                "frames_directory": str(self.frames_dir),
+                "frames_directory": str(video_frames_dir),
                 "pose_json_path": str(pose_json_path),
                 "pose_json_name": pose_json_path.name
             }

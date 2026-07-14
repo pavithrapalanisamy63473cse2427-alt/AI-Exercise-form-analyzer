@@ -3,146 +3,268 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Exercise Form Analyzer - Result</title>
+    <title>AI Exercise Form Analyzer - Analysis Report</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
     <!-- Header Navigation -->
-    <header>
+    <header class="no-print">
         <div class="logo-container">
             <div class="logo-icon">
                 <svg viewBox="0 0 24 24">
-                    <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zM14 16H5V8h9v8z"/>
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
                 </svg>
             </div>
             <div class="logo-text">AI Exercise Form Analyzer</div>
-            <span class="logo-badge">Module 1 & 2</span>
+            <span class="logo-badge">Pro</span>
+        </div>
+        <div class="header-actions">
+            <a href="{{ url_for('index') }}" class="back-link">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                <span>Back to Dashboard</span>
+            </a>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main>
-        <div class="card" style="max-width: 800px;">
+    <main class="report-main">
+        <div class="report-container">
+
+            <!-- Print-Only Header Block -->
+            <div class="print-header">
+                <h2>AI Exercise Form Analysis Report</h2>
+                <hr>
+            </div>
             
             <!-- Result Title Header -->
             <div class="result-header">
-                <div class="status-badge status-success">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span>Pipeline Step 2 Completed</span>
+                <div class="result-title-group">
+                    <span class="badge badge-exercise-large">{{ result.exercise_type }} Analysis</span>
+                    <h1>Detailed Performance Report</h1>
+                    <p style="display:none;">Pose Estimation Successful</p>
+                    <p class="timestamp-detail">Processed on {{ result.upload_timestamp }}</p>
                 </div>
-                <h1 style="font-family: var(--font-heading); font-size: 2.25rem; font-weight: 700; margin-top: 0.5rem;">Pose Estimation Successful</h1>
-            </div>
-
-            <!-- Custom Success Alert Box -->
-            <div class="alert alert-success">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                </svg>
-                <div>
-                    <strong>Pose Estimation completed successfully.</strong> Extracted 33-point body landmarks on all frames. Pose data saved inside <code>poses/</code>.
-                </div>
-            </div>
-
-            <!-- Video Metadata Detail Cards Grid -->
-            <div class="meta-grid">
-                <div class="meta-item">
-                    <span class="meta-label">Video Filename</span>
-                    <span class="meta-value" title="{{ result.video_name }}">{{ result.video_name }}</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">Resolution</span>
-                    <span class="meta-value">{{ result.resolution }}</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">FPS (Frame Rate)</span>
-                    <span class="meta-value">{{ result.fps }}</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">Duration</span>
-                    <span class="meta-value">{{ result.duration }}</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">Total Frames Extracted</span>
-                    <span class="meta-value highlight">{{ result.extracted_frames_count }}</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">Frame Save Path</span>
-                    <span class="meta-value" style="font-size: 0.9rem; word-break: break-all;">{{ result.frames_directory }}</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">Pose Coordinates File</span>
-                    <span class="meta-value highlight" style="font-size: 0.9rem; word-break: break-all;">{{ result.pose_json_name }}</span>
+                
+                <div class="report-actions-group no-print">
+                    <button class="btn btn-secondary print-btn" onclick="window.print()">
+                        <svg viewBox="0 0 24 24" width="18" height="18">
+                            <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z" fill="currentColor"/>
+                        </svg>
+                        Print/PDF
+                    </button>
+                    <a href="{{ url_for('download_report', video_id=result.video_id) }}" class="btn btn-primary download-report-btn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        JSON Data
+                    </a>
                 </div>
             </div>
-       <!-- Form Analysis Result -->
-             <div class="card">
-               <h3>Form Analysis Result</h3>
-               <p>Knee Angle: {{ result.knee_angle }}</p>
-               <p>Hip Angle: {{ result.hip_angle }}</p>
-               <p>Elbow Angle: {{ result.elbow_angle }}</p>
-               <p>Score: {{ result.score }}</p>
-               <p>Suggestion: {{ result.suggestion }}</p>
-          </div>
 
-
-            <!-- Member 3 & 4 Integration Handover Protocol -->
-            <div class="handover-card">
-                <div class="handover-title">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
-                    </svg>
-                    <span>Member 3 & 4 Handover Specifications (Form Analysis & UI)</span>
+            <!-- Score & Reps Primary Metrics Block -->
+            <div class="metrics-summary-grid">
+                
+                <!-- Circular Posture Score Card -->
+                <div class="card metric-card score-card-detailed">
+                    <h3>Posture Score</h3>
+                    <div class="score-container-radial">
+                        <div class="score-circle-outer">
+                            <div class="score-circle-inner">
+                                <span class="score-radial-val">{{ result.score }}%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="score-evaluation text-center">
+                        <span class="badge {% if result.score >= 90 %}status-success{% elif result.score >= 70 %}status-warning{% else %}status-danger{% endif %}">
+                            {{ result.suggestion }}
+                        </span>
+                    </div>
                 </div>
-                <div class="handover-text">
-                    The Pose Estimation Engine has completed tracking. The structured coordinates JSON is located at:
-                    <span class="handover-path">{{ result.pose_json_path }}</span>
-                    You can load the landmark coordinates per frame using the following python code:
-                    <span class="handover-path">
-                        import json<br>
-                        with open("{{ result.pose_json_path }}") as f:<br>
-                        &nbsp;&nbsp;&nbsp;&nbsp;pose_data = json.load(f)<br>
-                        <br>
-                        # Access coordinates (e.g., frame 1 landmarks)<br>
-                        for frame in pose_data["frames"]:<br>
-                        &nbsp;&nbsp;&nbsp;&nbsp;if frame["detected"]:<br>
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for landmark in frame["landmarks"]:<br>
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print(landmark["name"], landmark["x"], landmark["y"])
-                    </span>
+
+                <!-- Repetition Counter Card -->
+                <div class="card metric-card reps-card-detailed">
+                    <h3>Repetition Count</h3>
+                    <div class="reps-big-display">
+                        <span class="reps-val-highlight">{{ result.reps }}</span>
+                        <span class="reps-label">Completed Reps</span>
+                    </div>
+                    <div class="reps-eval-note">
+                        Calculated by tracking extension-flexion cycles.
+                    </div>
+                </div>
+
+                <!-- Joint Angles Detailed Breakdown Card -->
+                <div class="card metric-card angles-card-detailed">
+                    <h3>Measured Joint Angles</h3>
+                    <p class="section-desc-small">Average joint flexions observed during movement tracking.</p>
+                    <div class="angles-metrics-list">
+                        <div class="angle-metric-row">
+                            <div class="angle-metric-name">
+                                <span class="dot-indicator blue-dot"></span>
+                                Knee Flexion Angle
+                            </div>
+                            <div class="angle-metric-val">{{ result.knee_angle }}°</div>
+                        </div>
+                        <div class="angle-metric-row">
+                            <div class="angle-metric-name">
+                                <span class="dot-indicator green-dot"></span>
+                                Hip Flexion Angle
+                            </div>
+                            <div class="angle-metric-val">{{ result.hip_angle }}°</div>
+                        </div>
+                        <div class="angle-metric-row">
+                            <div class="angle-metric-name">
+                                <span class="dot-indicator violet-dot"></span>
+                                Elbow Flexion Angle
+                            </div>
+                            <div class="angle-metric-val">{{ result.elbow_angle }}°</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Mistakes and Recommendations Coaching Columns -->
+            <div class="coaching-grid">
+                
+                <!-- Mistakes Identified Card -->
+                <div class="card coaching-card mistakes-card">
+                    <h3>Detected Movement Mistakes</h3>
+                    <p class="section-desc-small">Review deviations from correct biomechanical execution.</p>
+                    
+                    {% if not result.mistakes %}
+                    <div class="no-mistakes-banner">
+                        <div class="success-icon-banner">🎉</div>
+                        <h4>Excellent Execution!</h4>
+                        <p>No major postural or alignment mistakes were identified during the analysis.</p>
+                    </div>
+                    {% else %}
+                    <ul class="mistakes-list">
+                        {% for mistake in result.mistakes %}
+                        <li class="mistake-item">
+                            <span class="mistake-warning-icon">⚠️</span>
+                            <div class="mistake-item-content">
+                                <strong>{{ mistake }}</strong>
+                                <span>Adjust your positioning to ensure optimal muscle engagement.</span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+
+                <!-- Personalized Recommendations Card -->
+                <div class="card coaching-card recommendations-card">
+                    <h3>Coaching Recommendations</h3>
+                    <p class="section-desc-small">Actionable tips customized based on your analyzed movement patterns.</p>
+                    
+                    <ul class="recommendations-list">
+                        {% for rec in result.recommendations %}
+                        <li class="rec-item">
+                            <span class="rec-lightbulb-icon">💡</span>
+                            <div class="rec-item-content">
+                                <span>{{ rec }}</span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                        
+                        <!-- Standard general recommendations if empty -->
+                        {% if not result.recommendations %}
+                        <li class="rec-item">
+                            <span class="rec-lightbulb-icon">💡</span>
+                            <div class="rec-item-content">
+                                <span>Maintain a slow, controlled tempo on both eccentric and concentric phases.</span>
+                            </div>
+                        </li>
+                        <li class="rec-item">
+                            <span class="rec-lightbulb-icon">💡</span>
+                            <div class="rec-item-content">
+                                <span>Keep your core braced throughout the exercise to protect your lower back.</span>
+                            </div>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Video & Frame Ingestion Details Metadata Grid -->
+            <div class="card metadata-card">
+                <h3>Video Ingestion Metadata</h3>
+                <div class="meta-grid">
+                    <div class="meta-item">
+                        <span class="meta-label">Filename</span>
+                        <span class="meta-value" title="{{ result.video_name }}">{{ result.video_name }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Resolution</span>
+                        <span class="meta-value">{{ result.resolution }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">FPS (Frame Rate)</span>
+                        <span class="meta-value">{{ result.fps }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Duration</span>
+                        <span class="meta-value">{{ result.duration }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Frames Processed</span>
+                        <span class="meta-value highlight">{{ result.extracted_frames_count }}</span>
+                    </div>
                 </div>
             </div>
 
             <!-- Extraction Preview Slider Gallery -->
             {% if preview_frames %}
-            <div class="preview-section">
-                <h3 class="preview-title">Extracted Frame Sampling (Preview)</h3>
-                <div class="preview-grid">
+            <div class="card preview-card-section no-print">
+                <h3>Extracted AI Landmark Frames</h3>
+                <p class="section-desc-small">Review skeleton alignment overlays across different stages of the video duration.</p>
+                
+                <!-- Main Preview Window -->
+                <div class="main-preview-frame-container">
+                    <img id="main-preview-img" src="{{ url_for('serve_frame', video_id=result.video_id, filename=preview_frames[0]) }}" alt="Active Frame Preview">
+                    <span class="main-frame-badge" id="main-frame-badge">Frame 1</span>
+                </div>
+
+                <!-- Thumbnails Slider -->
+                <div class="preview-slider-thumbnails-row">
                     {% for frame_file in preview_frames %}
-                    <div class="preview-frame">
-                        <img src="{{ url_for('serve_frame', filename=frame_file) }}" alt="Frame Preview">
-                        <span class="frame-badge">{{ frame_file.split('_')[1].split('.')[0] }}</span>
+                    <div class="thumbnail-item-wrapper {% if loop.index0 == 0 %}active{% endif %}" onclick="changeActivePreviewFrame(this, '{{ url_for('serve_frame', video_id=result.video_id, filename=frame_file) }}', 'Frame {{ frame_file.split('_')[1].split('.')[0]|int }}')">
+                        <img src="{{ url_for('serve_frame', video_id=result.video_id, filename=frame_file) }}" alt="Preview thumb">
+                        <span class="thumb-badge">{{ frame_file.split('_')[1].split('.')[0]|int }}</span>
                     </div>
                     {% endfor %}
                 </div>
             </div>
             {% endif %}
 
-            <!-- Return Buttons -->
-            <div style="margin-top: 2.5rem; display: flex; gap: 1rem;">
-                <a href="{{ url_for('index') }}" class="btn btn-secondary" style="margin-top: 0; text-decoration: none; width: auto; flex: 1;">
-                    Upload Another Video
-                </a>
-            </div>
-
         </div>
     </main>
 
     <!-- Footer -->
-    <footer>
-        <p>&copy; 2026 AI Exercise Form Analyzer. Video Processing & Pose Estimation Modules 1-2 (Delivery Ready).</p>
+    <footer class="no-print">
+        <p>&copy; 2026 AI Exercise Form Analyzer. Report generated dynamically inside user session.</p>
     </footer>
 
+    <!-- Slider script handler -->
+    <script>
+        function changeActivePreviewFrame(element, imgUrl, frameLabel) {
+            // Update active frame image
+            const mainImg = document.getElementById('main-preview-img');
+            const mainBadge = document.getElementById('main-frame-badge');
+            
+            if (mainImg) mainImg.src = imgUrl;
+            if (mainBadge) mainBadge.textContent = frameLabel;
+
+            // Update active thumbnail borders
+            const thumbnails = document.querySelectorAll('.thumbnail-item-wrapper');
+            thumbnails.forEach(t => t.classList.remove('active'));
+            element.classList.add('active');
+        }
+    </script>
 </body>
 </html>

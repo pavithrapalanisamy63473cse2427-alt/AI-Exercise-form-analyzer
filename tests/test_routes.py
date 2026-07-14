@@ -93,7 +93,7 @@ def test_upload_real_video(client, sample_video, tmp_path):
 
     # Verify frames directory has the extracted files
     frames_dir = app.config['FRAMES_FOLDER']
-    extracted_frames = sorted(list(frames_dir.glob("frame_*.jpg")))
+    extracted_frames = sorted(list(frames_dir.glob("**/frame_*.jpg")))
     assert len(extracted_frames) == 30
     assert extracted_frames[0].name == "frame_000001.jpg"
     assert extracted_frames[-1].name == "frame_000030.jpg"

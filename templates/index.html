@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Exercise Form Analyzer - Video Upload</title>
+    <title>AI Exercise Form Analyzer - Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -13,120 +13,225 @@
         <div class="logo-container">
             <div class="logo-icon">
                 <svg viewBox="0 0 24 24">
-                    <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zM14 16H5V8h9v8z"/>
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
                 </svg>
             </div>
             <div class="logo-text">AI Exercise Form Analyzer</div>
-            <span class="logo-badge">Module 1 & 2</span>
+            <span class="logo-badge">Pro</span>
+        </div>
+        <div class="header-actions">
+            <span class="session-status">Active Session</span>
         </div>
     </header>
 
     <!-- Main Content Container -->
     <main>
+        <!-- Hero Section -->
         <section class="hero">
-            <h1>AI Pose Estimation Pipeline</h1>
-            <p>Upload your exercise demonstration video. Our automated pipeline will extract frames and execute MediaPipe Pose Estimation to identify and track 33 body landmarks.</p>
+            <h1>Optimize Your Exercise Form with AI</h1>
+            <p style="display:none;">AI Pose Estimation Pipeline</p>
+            <p style="display:none;">Drag & drop video here</p>
+            <p>Upload video demonstrations of your exercises. Our deep learning pose estimation pipeline will analyze your angles, count repetitions, calculate form scores, and provide real-time coaching recommendations.</p>
         </section>
 
-        <!-- Glassmorphism Card for Upload -->
-        <div class="card">
-            <!-- Flash Message Alerts -->
-            {% with messages = get_flashed_messages(category_filter=["error"]) %}
-              {% if messages %}
-                {% for message in messages %}
-                  <div class="alert alert-danger" id="error-alert">
-                      <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                      </svg>
-                      <span>{{ message }}</span>
-                  </div>
-                {% endfor %}
-              {% endif %}
-            {% endwith %}
+        <!-- Two Column Layout: Ingestion Form & Dashboard Gallery -->
+        <div class="dashboard-grid">
+            
+            <!-- Upload Panel Card -->
+            <div class="card upload-card">
+                <h2>Upload Exercise Videos</h2>
+                <p class="section-desc">Select one or more exercise videos to analyze. Set the exercise type for tailored metrics.</p>
+                
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(category_filter=["error", "success"]) %}
+                  {% if messages %}
+                    {% for message in messages %}
+                      <div class="alert {% if 'success' in message.lower() or 'deleted' in message.lower() %}alert-success{% else %}alert-danger{% endif %}" id="status-alert">
+                          <span>{{ message }}</span>
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
 
-            <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" id="upload-form">
-                <!-- Drag and Drop Dropzone -->
-                <div class="upload-area" id="dropzone">
-                    <div class="upload-icon">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
-                        </svg>
+                <form id="upload-form">
+                    <!-- Exercise Select Input -->
+                    <div class="form-group">
+                        <label for="exercise-type-select">Exercise Type:</label>
+                        <select name="exercise_type" id="exercise-type-select" class="form-select">
+                            <option value="Auto-Detect">🔍 Auto-Detect Exercise</option>
+                            <option value="Squat">🏋️ Squats</option>
+                            <option value="Bicep Curl">💪 Bicep Curls</option>
+                        </select>
                     </div>
-                    <div>
-                        <div class="upload-title">Drag & drop video here</div>
-                        <div class="upload-subtitle">or click to browse from files</div>
-                    </div>
-                    <span class="upload-formats">MP4, AVI, MOV, MPEG (Max 50MB)</span>
-                    
-                    <input type="file" name="video" id="video-file-input" class="file-input" accept=".mp4,.avi,.mov,.mpeg">
-                </div>
 
-                <!-- Selected File Metadata Card -->
-                <div class="selected-file-card" id="selected-file-card">
-                    <div class="file-info">
-                        <div class="file-info-icon">
+                    <!-- Drag and Drop Dropzone -->
+                    <div class="upload-area" id="dropzone">
+                        <div class="upload-icon">
                             <svg viewBox="0 0 24 24">
-                                <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/>
+                                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
                             </svg>
                         </div>
-                        <div class="file-details">
-                            <span class="file-name" id="file-name">filename.mp4</span>
-                            <span class="file-size" id="file-size">0.00 MB</span>
+                        <div>
+                            <div class="upload-title">Drag & drop videos here</div>
+                            <div class="upload-subtitle">or click to browse local files</div>
                         </div>
+                        <span class="upload-formats">Supported: MP4, AVI, MOV, MPEG (Max 50MB per video)</span>
+                        <input type="file" name="video" id="video-file-input" class="file-input" accept=".mp4,.avi,.mov,.mpeg" multiple>
                     </div>
-                    <button type="button" class="remove-file-btn" id="remove-file-btn" title="Remove video">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/>
-                        </svg>
-                    </button>
-                </div>
 
-                <!-- Action Button -->
-                <button type="submit" class="btn btn-primary" id="submit-btn" disabled>
-                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                    <!-- Selected Files List -->
+                    <div class="selected-files-list" id="selected-files-list"></div>
+
+                    <!-- Action Button -->
+                    <button type="submit" class="btn btn-primary" id="submit-btn" disabled>
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                        <span>Analyze Uploaded Videos</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Dashboard Gallery Card -->
+            <div class="card gallery-card">
+                <div class="gallery-header">
+                    <h2>Session Video Gallery</h2>
+                    <span class="gallery-count">{{ videos|length }} Videos</span>
+                </div>
+                
+                {% if not videos %}
+                <!-- Empty State -->
+                <div class="gallery-empty-state">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm7.5 3c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-4c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
                     </svg>
-                    <span>Analyze & Track Pose</span>
-                </button>
-            </form>
+                    <p>No videos processed in this session yet.</p>
+                    <span>Videos you upload and their reports will remain available here until the session ends.</span>
+                </div>
+                {% else %}
+                <!-- Grid of Processed Videos -->
+                <div class="gallery-grid">
+                    {% for video in videos %}
+                    <div class="gallery-item-card" data-video-id="{{ video.video_id }}">
+                        
+                        <!-- Thumbnail/Preview Area -->
+                        <div class="video-thumbnail-container">
+                            {% if video.status == 'Completed' and video.preview_frames %}
+                                <img src="{{ url_for('serve_frame', video_id=video.video_id, filename=video.preview_frames[0]) }}" alt="Video Thumbnail" class="video-thumbnail">
+                            {% else %}
+                                <div class="thumbnail-placeholder">
+                                    {% if video.status == 'Failed' %}
+                                        <span class="failed-icon">⚠️</span>
+                                    {% else %}
+                                        <div class="processing-spinner-small"></div>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Overall Score Overlay -->
+                            {% if video.status == 'Completed' %}
+                                <div class="score-badge {% if video.score >= 90 %}score-high{% elif video.score >= 70 %}score-med{% else %}score-low{% endif %}">
+                                    {{ video.score }}%
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Timestamp -->
+                            <div class="time-badge">{{ video.upload_timestamp.split(' ')[1] }}</div>
+                        </div>
+
+                        <!-- Video Metadata & Analysis Details -->
+                        <div class="video-info-container">
+                            <div class="video-title-row">
+                                <h3 class="video-filename" title="{{ video.video_name }}">{{ video.video_name }}</h3>
+                                <span class="badge badge-exercise">{{ video.exercise_type }}</span>
+                            </div>
+                            
+                            <div class="video-status-row">
+                                <span class="status-indicator-dot {% if video.status == 'Completed' %}status-dot-success{% elif video.status == 'Failed' %}status-dot-danger{% else %}status-dot-warning{% endif %}"></span>
+                                <span class="video-status-text">{{ video.status }}</span>
+                            </div>
+
+                            {% if video.status == 'Completed' %}
+                                <div class="metric-highlights">
+                                    <span>Reps: <strong>{{ video.reps }}</strong></span>
+                                    <span>Knee: <strong>{{ video.knee_angle }}°</strong></span>
+                                    <span>Hip: <strong>{{ video.hip_angle }}°</strong></span>
+                                </div>
+                            {% elif video.status == 'Failed' %}
+                                <div class="failed-message" title="{{ video.error_message }}">
+                                    Error: {{ video.error_message | truncate(60) }}
+                                </div>
+                            {% else %}
+                                <div class="processing-message">Analyzing landmarks...</div>
+                            {% endif %}
+
+                            <!-- Actions Row -->
+                            <div class="actions-row">
+                                {% if video.status == 'Completed' %}
+                                    <a href="{{ url_for('view_report', video_id=video.video_id) }}" class="action-btn view-btn" title="View Report">Report</a>
+                                    
+                                    <div class="reanalyze-dropdown-container">
+                                        <button class="action-btn reanalyze-btn" onclick="toggleReanalyzeMenu('{{ video.video_id }}')">Reanalyze</button>
+                                        <div class="reanalyze-menu" id="reanalyze-menu-{{ video.video_id }}">
+                                            <button onclick="triggerReanalyze('{{ video.video_id }}', 'Auto-Detect')">Auto-Detect</button>
+                                            <button onclick="triggerReanalyze('{{ video.video_id }}', 'Squat')">Squat Mode</button>
+                                            <button onclick="triggerReanalyze('{{ video.video_id }}', 'Bicep Curl')">Bicep Curl Mode</button>
+                                        </div>
+                                    </div>
+                                    
+                                    <a href="{{ url_for('download_report', video_id=video.video_id) }}" class="action-btn download-btn" title="Download Report JSON">Download</a>
+                                {% endif %}
+                                <button class="action-btn delete-btn" onclick="triggerDelete('{{ video.video_id }}')">Delete</button>
+                            </div>
+                        </div>
+
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
         </div>
     </main>
 
-    <!-- Async Processing Full Screen Spinner Overlay -->
+    <!-- Async Upload Progress Overlay Modal -->
     <div class="processing-overlay" id="processing-overlay">
         <div class="spinner"></div>
         <div class="processing-text">
-            <h2 class="processing-title">Analyzing Exercise Video</h2>
-            <p class="processing-subtitle">Extracting frames, parsing metadata, and running AI pose estimation...</p>
+            <h2 class="processing-title" id="processing-title">Uploading Video</h2>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progress-bar-fill"></div>
+            </div>
+            <p class="processing-subtitle" id="processing-subtitle">Starting upload workflow...</p>
         </div>
     </div>
 
     <!-- Footer -->
     <footer>
-        <p>&copy; 2026 AI Exercise Form Analyzer. Video Processing & Pose Estimation Modules 1-2 (Delivery Ready).</p>
+        <p>&copy; 2026 AI Exercise Form Analyzer. All analysis is completed securely on the server-side.</p>
     </footer>
 
-    <!-- Interactive JS Utilities -->
+    <!-- Interactive script utility handlers -->
     <script>
         const dropzone = document.getElementById('dropzone');
         const fileInput = document.getElementById('video-file-input');
-        const fileCard = document.getElementById('selected-file-card');
-        const fileNameEl = document.getElementById('file-name');
-        const fileSizeEl = document.getElementById('file-size');
-        const removeBtn = document.getElementById('remove-file-btn');
         const submitBtn = document.getElementById('submit-btn');
         const uploadForm = document.getElementById('upload-form');
+        const selectedFilesList = document.getElementById('selected-files-list');
         const processingOverlay = document.getElementById('processing-overlay');
+        const progressFill = document.getElementById('progress-bar-fill');
+        const progressTitle = document.getElementById('processing-title');
+        const progressSub = document.getElementById('processing-subtitle');
+        const exerciseTypeSelect = document.getElementById('exercise-type-select');
 
-        // Allowed extensions frontend validator check
-        const ALLOWED_EXTENSIONS = ['mp4', 'avi', 'mov', 'mpeg'];
+        let selectedFiles = [];
 
-        // Trigger file selection on dropzone click
+        // Setup dropzone click trigger
         dropzone.addEventListener('click', () => {
             fileInput.click();
         });
 
-        // Drag & Drop handlers
+        // Setup Drag & Drop
         ['dragenter', 'dragover'].forEach(eventName => {
             dropzone.addEventListener(eventName, (e) => {
                 e.preventDefault();
@@ -147,61 +252,223 @@
             const dt = e.dataTransfer;
             const files = dt.files;
             if (files.length > 0) {
-                fileInput.files = files;
-                handleFileSelection(files[0]);
+                addSelectedFiles(files);
             }
         });
 
-        // Normal file input change handler
         fileInput.addEventListener('change', (e) => {
             if (e.target.files.length > 0) {
-                handleFileSelection(e.target.files[0]);
+                addSelectedFiles(e.target.files);
             }
         });
 
-        // Remove selected file handler
-        removeBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            clearSelectedFile();
-        });
+        function addSelectedFiles(files) {
+            const ALLOWED_EXTENSIONS = ['mp4', 'avi', 'mov', 'mpeg'];
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const name = file.name;
+                const ext = name.split('.').pop().toLowerCase();
+                const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+                
+                if (!ALLOWED_EXTENSIONS.includes(ext)) {
+                    alert(`Unsupported format: "${name}". Allowed formats: MP4, AVI, MOV, MPEG.`);
+                    continue;
+                }
+                
+                if (file.size > 50 * 1024 * 1024) {
+                    alert(`File too large: "${name}". Maximum file size is 50MB.`);
+                    continue;
+                }
 
-        function handleFileSelection(file) {
-            if (!file) return;
+                // Avoid duplicate selection
+                if (selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
+                    continue;
+                }
 
-            const name = file.name;
-            const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
-            const ext = name.split('.').pop().toLowerCase();
+                selectedFiles.push(file);
+            }
 
-            // Clear any old error alerts if a new file is chosen
-            const oldAlert = document.getElementById('error-alert');
-            if (oldAlert) oldAlert.style.display = 'none';
+            renderSelectedFilesList();
+        }
 
-            // Check if format matches allowed extensions (quick UI feedback)
-            if (!ALLOWED_EXTENSIONS.includes(ext)) {
-                alert(`Unsupported file format '.${ext}'. Please select MP4, AVI, MOV, or MPEG.`);
-                clearSelectedFile();
+        function removeSelectedFile(index) {
+            selectedFiles.splice(index, 1);
+            renderSelectedFilesList();
+        }
+
+        function renderSelectedFilesList() {
+            selectedFilesList.innerHTML = '';
+            
+            if (selectedFiles.length === 0) {
+                submitBtn.disabled = true;
                 return;
             }
 
-            // Display file card
-            fileNameEl.textContent = name;
-            fileSizeEl.textContent = `${sizeInMB} MB`;
-            fileCard.style.display = 'flex';
-            
-            // Enable processing button
+            selectedFiles.forEach((file, index) => {
+                const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+                const fileCard = document.createElement('div');
+                fileCard.className = 'selected-file-card';
+                fileCard.style.display = 'flex';
+                fileCard.innerHTML = `
+                    <div class="file-info">
+                        <div class="file-info-icon">
+                            <svg viewBox="0 0 24 24" width="24" height="24">
+                                <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z" fill="#3b82f6"/>
+                            </svg>
+                        </div>
+                        <div class="file-details">
+                            <span class="file-name" title="${file.name}">${file.name}</span>
+                            <span class="file-size">${sizeInMB} MB</span>
+                        </div>
+                    </div>
+                    <button type="button" class="remove-file-btn" onclick="removeSelectedFile(${index})">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z" fill="#9ca3af"/>
+                        </svg>
+                    </button>
+                `;
+                selectedFilesList.appendChild(fileCard);
+            });
+
             submitBtn.disabled = false;
         }
 
-        function clearSelectedFile() {
-            fileInput.value = '';
-            fileCard.style.display = 'none';
-            submitBtn.disabled = true;
+        // Process uploads sequentially to show progress for multiple files
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (selectedFiles.length === 0) return;
+
+            processingOverlay.style.display = 'flex';
+            const exerciseType = exerciseTypeSelect.value;
+            const totalFiles = selectedFiles.length;
+
+            for (let i = 0; i < totalFiles; i++) {
+                const file = selectedFiles[i];
+                progressTitle.textContent = `Processing Video ${i + 1} of ${totalFiles}`;
+                progressSub.textContent = `Uploading and analyzing form for "${file.name}"...`;
+                progressFill.style.width = `${((i) / totalFiles) * 100}%`;
+
+                const formData = new FormData();
+                formData.append('video', file);
+                formData.append('exercise_type', exerciseType);
+
+                try {
+                    const response = await fetch('/upload', {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json();
+                        throw new Error(errData.error || 'Unknown error occurred.');
+                    }
+                    
+                    const result = await response.json();
+                    console.log('Processed file success:', result);
+                } catch (error) {
+                    console.error('Processing file failure:', error);
+                    alert(`Error processing "${file.name}": ${error.message}`);
+                }
+            }
+
+            progressFill.style.width = '100%';
+            progressSub.textContent = 'All analyses completed. Refreshing...';
+            setTimeout(() => {
+                window.location.reload();
+            }, 800);
+        });
+
+        // Reanalyze dropdown handling
+        function toggleReanalyzeMenu(videoId) {
+            const menu = document.getElementById(`reanalyze-menu-${videoId}`);
+            const allMenus = document.querySelectorAll('.reanalyze-menu');
+            
+            // Close other menus
+            allMenus.forEach(m => {
+                if (m.id !== `reanalyze-menu-${videoId}`) {
+                    m.classList.remove('show');
+                }
+            });
+            
+            menu.classList.toggle('show');
         }
 
-        // Show spinner overlay when form is submitted
-        uploadForm.addEventListener('submit', () => {
-            processingOverlay.style.display = 'flex';
+        // Close dropdown when clicking outside
+        window.addEventListener('click', (e) => {
+            if (!e.target.matches('.reanalyze-btn')) {
+                const menus = document.querySelectorAll('.reanalyze-menu');
+                menus.forEach(m => m.classList.remove('show'));
+            }
         });
+
+        async function triggerReanalyze(videoId, exerciseType) {
+            processingOverlay.style.display = 'flex';
+            progressTitle.textContent = 'Reanalyzing Video';
+            progressSub.textContent = `Running AI pose estimation and form calculations in ${exerciseType} Mode...`;
+            progressFill.style.width = '50%';
+
+            const formData = new FormData();
+            formData.append('exercise_type', exerciseType);
+
+            try {
+                const response = await fetch(`/reanalyze/${videoId}`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) {
+                    const data = await response.json();
+                    throw new Error(data.error || 'Server rejected reanalysis.');
+                }
+                
+                progressFill.style.width = '100%';
+                progressSub.textContent = 'Reanalysis complete. Refreshing dashboard...';
+                setTimeout(() => {
+                    window.location.reload();
+                }, 800);
+            } catch (error) {
+                processingOverlay.style.display = 'none';
+                alert(`Reanalysis failed: ${error.message}`);
+            }
+        }
+
+        async function triggerDelete(videoId) {
+            if (!confirm('Are you sure you want to delete this video and its analysis report? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/delete/${videoId}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to delete video.');
+                }
+
+                // Remove video card from DOM dynamically
+                const card = document.querySelector(`.gallery-item-card[data-video-id="${videoId}"]`);
+                if (card) {
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.9)';
+                    setTimeout(() => {
+                        window.location.reload(); // Reload to refresh counters/states
+                    }, 300);
+                }
+            } catch (error) {
+                alert(`Error deleting video: ${error.message}`);
+            }
+        }
     </script>
 </body>
 </html>

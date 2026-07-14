@@ -54,7 +54,7 @@ class PoseEstimationService:
         """
         self.poses_dir = Path(poses_dir)
         self.poses_dir.mkdir(parents=True, exist_ok=True)
-        self.models_dir = Path("/home/ubuntu/AI-Exercise-form-analyzer/models")
+        self.models_dir = Path(__file__).resolve().parent.parent / "models"
         self.models_dir.mkdir(parents=True, exist_ok=True)
 
     def _ensure_model_downloaded(self, model_file: str, url: str) -> Path:
@@ -75,7 +75,8 @@ class PoseEstimationService:
         frames_dir: Path,
         video_name: str,
         annotate: bool = True,
-        model_complexity: int = 1
+        model_complexity: int = 1,
+        poses_dir: Path = None
     ) -> Path:
         """Run MediaPipe Pose Landmarker task on all frames in frames_dir.
 
@@ -197,8 +198,11 @@ class PoseEstimationService:
                 })
 
         # Save structured output to JSON
+        target_poses_dir = Path(poses_dir) if poses_dir is not None else self.poses_dir
+        target_poses_dir.mkdir(parents=True, exist_ok=True)
+        
         output_json_name = f"{Path(video_name).stem}_pose.json"
-        output_json_path = self.poses_dir / output_json_name
+        output_json_path = target_poses_dir / output_json_name
 
         payload = {
             "video_name": video_name,
