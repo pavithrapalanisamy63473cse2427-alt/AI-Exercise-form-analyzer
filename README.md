@@ -1,6 +1,26 @@
-# AI Exercise Form Analyzer - Video Processing Module (Module 1)
+# AI Exercise Form Analyzer
 
-A clean, modular, production-ready Flask and OpenCV application that automates video upload, validation, metadata extraction, and frame-by-frame storage. This serves as **Module 1** of the AI Exercise Form Analyzer pipeline, handing off standardized datasets for pose estimation, skeleton alignment, and form analytics.
+🚀 **Live Demo:** https://ai-exercise-form-analyzer.onrender.com/
+
+A clean, modular, production-ready Flask and OpenCV application that automates video upload, validation, metadata extraction, and frame-by-frame storage.
+
+This project is **Module 1** of the AI Exercise Form Analyzer pipeline, preparing standardized video frames for pose estimation, skeleton alignment, and exercise form analytics.
+
+---
+
+## 🚀 Live Deployment
+
+The application is deployed on **Render** and can be accessed here:
+
+👉 **Live Application:** https://ai-exercise-form-analyzer.onrender.com/
+
+### Deployment Stack
+- **GitHub** – Source code and version control
+- **Render** – Cloud deployment
+- **Python 3** – Runtime environment
+- **Flask** – Web application framework
+- **OpenCV** – Video processing
+- **MediaPipe** – Pose estimation support
 
 ---
 
